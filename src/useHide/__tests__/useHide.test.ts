@@ -118,15 +118,24 @@ describe('useHide', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
-  it('hides only once across inactive, background and blur', () => {
-    const fn = jest.fn();
-    renderHook(() => useHide(fn), { wrapper });
-    emitNavigation('focus');
-    emitAppStateChange('inactive');
-    emitAppStateChange('background');
-    emitNavigation('blur');
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
+  it.each(['blur', 'unmount'])(
+    'does not hide again on %s after the app leaves the foreground',
+    endFocus => {
+      const fn = jest.fn();
+      const hook = renderHook(() => useHide(fn), { wrapper });
+      emitNavigation('focus');
+      emitAppStateChange('inactive');
+      emitAppStateChange('background');
+      expect(fn).toHaveBeenCalledTimes(1);
+
+      if (endFocus === 'blur') emitNavigation('blur');
+      else hook.unmount();
+
+      emitAppStateChange('active');
+      emitAppStateChange(backgroundState);
+      expect(fn).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('calls fn once when unmounted while focused and stops listening afterwards', () => {
     const fn = jest.fn();
