@@ -2,7 +2,8 @@
 
 [![npm version](https://img.shields.io/npm/v/react-native-lifecycle.svg)](https://www.npmjs.com/package/react-native-lifecycle)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[简体中文](./README.zh-CN.md)
+
+**English** · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 Seven hooks for tracking app state, screen focus, component lifecycles, and window size in React Native.
 

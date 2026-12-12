@@ -2,7 +2,8 @@
 
 [![npm 版本](https://img.shields.io/npm/v/react-native-lifecycle.svg)](https://www.npmjs.com/package/react-native-lifecycle)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[English](./README.md)
+
+[English](./README.md) · **简体中文** · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 用 7 个 React Native Hook 监听应用前后台切换、页面焦点变化、组件挂载与卸载，以及窗口尺寸变化。
 
