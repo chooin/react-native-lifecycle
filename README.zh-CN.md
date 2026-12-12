@@ -15,7 +15,7 @@
 pnpm add react-native-lifecycle
 ```
 
-即使只使用应用或组件相关的 Hook，v3 的入口文件也会导入 `@react-navigation/native`。如果项目中还没有安装 6 或更高版本，请一并安装。
+v3 需要 `@react-navigation/native` 6 或更高版本，即使只使用应用或组件相关的 Hook 也需要安装。如果项目已安装兼容版本，可跳过这一步。
 
 ```sh
 pnpm add @react-navigation/native
@@ -40,15 +40,15 @@ export function useScreenPlayback(player) {
 
 每个 Hook 都接收一个类型为 `() => void` 的回调函数。`useShow` 和 `useHide` 需要在 React Navigation 的页面或其子组件中调用。
 
-| Hook             | 回调触发时机                                                                 |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `useAppActive`   | 应用的 `AppState` 变为 `active`。                                            |
-| `useAppInactive` | 应用离开前台，iOS 上进入 `inactive` 状态，Android 上进入 `background` 状态。 |
-| `useShow`        | 页面获得焦点或挂载时已有焦点。应用回到前台时，仍有焦点的页面也会触发回调。   |
-| `useHide`        | 页面失去焦点或在聚焦时卸载。应用离开前台时，当前有焦点的页面也会触发回调。   |
-| `useMount`       | 组件挂载。                                                                   |
-| `useUnmount`     | 组件卸载。                                                                   |
-| `useResize`      | React Native 的 `Dimensions` 发出变化事件，例如旋转设备导致窗口尺寸变化。    |
+| Hook             | 回调触发时机                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `useAppActive`   | 应用的 `AppState` 变为 `active`。                                                          |
+| `useAppInactive` | 应用离开前台，iOS 上进入 `inactive` 状态，Android 上进入 `background` 状态。               |
+| `useShow`        | 应用处于前台时页面获得焦点，或应用回到前台时页面仍有焦点。在后台获得焦点不会立即触发回调。 |
+| `useHide`        | 可见页面失去焦点、卸载或应用离开前台。页面再次可见之前，只触发一次回调。                   |
+| `useMount`       | 组件挂载。                                                                                 |
+| `useUnmount`     | 组件卸载。                                                                                 |
+| `useResize`      | React Native 的 `Dimensions` 发出变化事件，例如旋转设备导致窗口尺寸变化。                  |
 
 ## 版本兼容性
 

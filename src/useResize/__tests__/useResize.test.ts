@@ -42,6 +42,17 @@ describe('useResize', () => {
     expect(fn).toBeCalledTimes(2);
   });
 
+  it('uses the latest callback without resubscribing', () => {
+    const first = jest.fn();
+    const next = jest.fn();
+    const hook = renderHook(useResize, { initialProps: first });
+    hook.rerender(next);
+    emitDimensionsChange();
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(Dimensions.addEventListener).toHaveBeenCalledTimes(1);
+  });
+
   it('removes the Dimensions listener on unmount', () => {
     const fn = jest.fn();
     const hook = renderHook(() => useResize(fn));

@@ -2,6 +2,7 @@ import { AppState, AppStateStatus, Platform } from 'react-native';
 import { useAppInactive } from '../index';
 import { renderHook } from '@testing-library/react-hooks';
 
+const originalOS = Platform.OS;
 // The state that means "the app left the foreground" on the current platform
 const backgroundState = Platform.select({
   ios: 'inactive',
@@ -16,6 +17,7 @@ const emitAppStateChange = (state: AppStateStatus) => {
 
 describe('useAppInactive', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     handlers = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation(((
       _type: string,
@@ -31,11 +33,22 @@ describe('useAppInactive', () => {
   });
 
   afterEach(() => {
+    Platform.OS = originalOS;
     jest.restoreAllMocks();
   });
 
   it('should be defined', () => {
     expect(useAppInactive).toBeDefined();
+  });
+
+  it.each(['ios', 'android'] as const)('uses the correct %s transition', os => {
+    Platform.OS = os;
+    const fn = jest.fn();
+    renderHook(() => useAppInactive(fn));
+    emitAppStateChange('inactive');
+    expect(fn).toHaveBeenCalledTimes(os === 'ios' ? 1 : 0);
+    emitAppStateChange('background');
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 
   it('calls fn every time the app leaves the foreground', () => {
@@ -48,6 +61,17 @@ describe('useAppInactive', () => {
     expect(fn).toBeCalledTimes(1);
     emitAppStateChange(backgroundState);
     expect(fn).toBeCalledTimes(2);
+  });
+
+  it('uses the latest callback without resubscribing', () => {
+    const first = jest.fn();
+    const next = jest.fn();
+    const hook = renderHook(useAppInactive, { initialProps: first });
+    hook.rerender(next);
+    emitAppStateChange(backgroundState);
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(AppState.addEventListener).toHaveBeenCalledTimes(1);
   });
 
   it('removes the AppState listener on unmount', () => {

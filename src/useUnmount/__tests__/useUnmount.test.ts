@@ -14,4 +14,15 @@ describe('useUnmount', () => {
     hook.unmount();
     expect(fn).toBeCalledTimes(1);
   });
+
+  it('calls only the latest callback and only at unmount', () => {
+    const first = jest.fn();
+    const next = jest.fn();
+    const hook = renderHook(useUnmount, { initialProps: first });
+    hook.rerender(next);
+    expect(next).not.toHaveBeenCalled();
+    hook.unmount();
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+  });
 });

@@ -35,8 +35,15 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Build
-        run: pnpm build
+      - name: Build and verify the package
+        run: |
+          archive="$RUNNER_TEMP/react-native-lifecycle.tgz"
+          pnpm pack --out "$archive"
+          tar -tzf "$archive" package/dist/index.js package/dist/index.mjs \
+            package/dist/index.d.ts package/docs/lifecycle.svg
+          tar -xOzf "$archive" package/package.json | jq -e '
+            .peerDependencies["@react-navigation/native"] != null and
+            .peerDependenciesMeta["@react-navigation/native"].optional != true'
 
   # Nightly canary: verify the library still works against the latest peer versions
   test-latest:
