@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="940" height="300" viewBox="0 0 940 300" role="img" aria-labelledby="title description">
+  <title id="title">React Native lifecycle hooks</title>
+  <desc id="description">A focused screen mounts and becomes visible. Leaving the app hides it.
+    Returning shows it again. Rotating resizes the window. Closing the screen hides and unmounts it.</desc>
+  <style>
+    text { text-anchor: middle; font: 600 19px system-ui, sans-serif; fill: #f1f6ff }
+    .hooks { font: 18.5px Menlo, Consolas, 'Liberation Mono', monospace; fill: currentColor }
+    .spot, .signal { opacity: 0 }
+    /* Each step gets two seconds. The default artwork shows the complete sequence without motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      .spot, .signal, .device, .open, .leave, .resume, .rotate, .close {
+        animation: 10s cubic-bezier(.32, 0, .18, 1) var(--delay) infinite;
+      }
+      .spot { animation-name: highlight }
+      .signal { animation-name: travel }
+      .device { animation-name: lift }
+      .open { animation-name: enter }
+      .leave { animation-name: minimize }
+      .resume { animation-name: restore }
+      .rotate { animation-name: turn }
+      .close { animation-name: exit }
+    }
+    @keyframes highlight {
+      0%, 16% { opacity: 1 }
+      20%, 96% { opacity: 0 }
+      100% { opacity: 1 }
+    }
+    @keyframes travel {
+      15% { opacity: 0; transform: translateX(0) }
+      16%, 19% { opacity: 1 }
+      20%, 100% { opacity: 0; transform: translateX(184px) }
+    }
+    @keyframes lift {
+      0%, 16% { transform: translateY(-5px) }
+      20%, 96% { transform: none }
+      100% { transform: translateY(-5px) }
+    }
+    @keyframes enter {
+      0%, 100% { transform: translateX(76px) }
+      7%, 95% { transform: none }
+    }
+    @keyframes minimize {
+      0%, 100% { transform: scale(1) }
+      7%, 95% { transform: scale(.62) }
+    }
+    @keyframes restore {
+      0%, 100% { transform: scale(.62) }
+      7%, 95% { transform: scale(1) }
+    }
+    @keyframes turn {
+      0%, 100% { transform: rotate(0deg) }
+      8%, 95% { transform: rotate(var(--angle, 90deg)) }
+    }
+    @keyframes exit {
+      0%, 100% { transform: none }
+      7%, 95% { transform: translateX(76px) }
+    }
+  </style>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1">
+      <stop stop-color="#112943"/>
+      <stop offset=".55" stop-color="#0a192e"/>
+      <stop offset="1" stop-color="#191b38"/>
+    </linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".85" fill="#adcdfb" opacity=".16"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop stop-color="#6ccaff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#6ccaff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".6" y2="1">
+      <stop stop-color="#e2f4ff"/>
+      <stop offset=".38" stop-color="#7790ab"/>
+      <stop offset=".62" stop-color="#b0c6e3"/>
+      <stop offset="1" stop-color="#526987"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#3889e2"/>
+      <stop offset=".42" stop-color="#83e1ff"/>
+      <stop offset=".72" stop-color="#ffbd97"/>
+      <stop offset="1" stop-color="#ff987b"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#71eced"/>
+      <stop offset=".5" stop-color="#197ab1"/>
+      <stop offset="1" stop-color="#143365"/>
+    </linearGradient>
+    <linearGradient id="wallpaper" x2=".4" y2="1">
+      <stop stop-color="#956df6"/>
+      <stop offset=".6" stop-color="#453aa1"/>
+      <stop offset="1" stop-color="#182551"/>
+    </linearGradient>
+
+    <!-- The same landscape extends past the portrait crop to fill the rotated screen. -->
+    <path id="pine" d="M0-25l-4 11h2l-4 7h3l-5 9H8L3-7h3l-4-7h2Z"/>
+    <g id="landscape">
+      <path fill="url(#sky)" d="M-72-72H72V14H-72z"/>
+      <circle cx="14" cy="-10" r="19" fill="#fff2ba" opacity=".3"/>
+      <circle cx="14" cy="-10" r="12" fill="#fff8da"/>
+      <path fill="#fff" opacity=".65" d="M-57-25h43q-2-4-10-3-5-8-12 0-6-3-8 2Zm66-6h28q-2-3-7-2-4-5-9 0Z"/>
+      <path fill="#7393c4" d="M-72 14V-6l18-12 18 19 12-9 17 9 8-8 15 11 18-18 19 13 19-13v28Z"/>
+      <path fill="#317aad" d="M-72 16V-5l15 7 14-10 8 6 20-22L7 3l9 4 9-6 19-23L72 2v14Z"/>
+      <path fill="#175181" d="M-15-24L7 3l9 4-19-4-14-19L-30 1Zm59 2L72 2v6L50-2Z"/>
+      <path fill="#def8ff" d="M-27-11l12-13 13 16-10-7 1 5-6-7-3 5-1-3Zm60 2 11-13 14 12-12-6-2 5-3-4Z"/>
+      <path fill="#155478" d="M-72-2l25 8 14-6 19 7 11 7h-69Zm144-3L43 3l-7-3-24 14h60Z"/>
+      <path fill="url(#lake)" d="M-72 13H72V72H-72z"/>
+      <path stroke="#fff6ca" stroke-linecap="round" d="M6 16h15m-11 3h6m-3 3h8m-12 3h5m2 5h3"/>
+      <path stroke="#aceeff" opacity=".6" stroke-linecap="round" d="M-32 26h19m-6 4h12m29-12h11m-46 19h5m8-4h6m-39 12h18m15 3h6m10-7h13m-80-21h7m86 7h15"/>
+      <g fill="#073657">
+        <path d="M-72-5l24 10 24 7 18 4-66 4zm144 6L39 9l-22 6 55 2Z"/>
+        <use xlink:href="#pine" transform="translate(-35 10) scale(.7)"/>
+        <use xlink:href="#pine" transform="translate(-27 13) scale(.44)"/>
+        <use xlink:href="#pine" transform="translate(-21 14) scale(.32)"/>
+        <use xlink:href="#pine" transform="translate(31 13) scale(.52)"/>
+        <use xlink:href="#pine" transform="translate(38 11) scale(.78)"/>
+        <use xlink:href="#pine" transform="translate(48 9)"/>
+      </g>
+      <path fill="#082445" d="M-72 21l34 22 25 19 41-10 44-27v47H-72Z"/>
+      <g fill="#071a37">
+        <use xlink:href="#pine" transform="translate(-50 38) scale(.74)"/>
+        <use xlink:href="#pine" transform="translate(-35 60) scale(1.28)"/>
+        <use xlink:href="#pine" transform="translate(-23 61) scale(.94)"/>
+        <use xlink:href="#pine" transform="translate(31 56) scale(.78)"/>
+        <use xlink:href="#pine" transform="translate(52 45) scale(1.36)"/>
+      </g>
+    </g>
+    <clipPath id="screen"><rect x="-36" y="-66" width="72" height="132" rx="12"/></clipPath>
+    <g id="frame">
+      <rect x="-40" y="-70" width="80" height="140" rx="16" fill="#070f20" stroke="url(#rim)" stroke-width="2"/>
+    </g>
+    <g id="bezel">
+      <rect x="-11" y="-63" width="22" height="6" rx="3" fill="#070f20"/>
+      <path d="M-12 61h24" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="photo" clip-path="url(#screen)">
+      <use xlink:href="#landscape"/>
+      <circle cx="-24" cy="-46" r="8" fill="#0b2548" opacity=".42"/>
+      <path d="M-23-49l-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <clipPath id="thumbnail"><rect x="-29" y="-34" width="58" height="46" rx="5"/></clipPath>
+    <g id="gallery">
+      <rect x="-36" y="-66" width="72" height="132" fill="#162a49"/>
+      <path stroke="#f0f8ff" stroke-width="5" stroke-linecap="round" d="M-26-43h27"/>
+      <g clip-path="url(#thumbnail)">
+        <use xlink:href="#landscape" transform="translate(0 -12) scale(.41)"/>
+      </g>
+      <path stroke="#acc3e7" stroke-width="3" stroke-linecap="round" d="M-26 22h29m-29 7h46"/>
+      <circle cy="45" r="7" fill="#60defc"/>
+      <path d="M-3 45h6m-3-3v6" stroke="#123056" stroke-width="1.5"/>
+    </g>
+    <g id="switcher">
+      <rect x="-36" y="-66" width="72" height="132" fill="url(#wallpaper)"/>
+      <path d="M-36-12Q-16 10 36-41V2Q-20 58-36 15Z" fill="#b28aff" opacity=".34"/>
+      <rect x="-27" y="46" width="54" height="10" rx="5" fill="#fff" opacity=".23"/>
+      <path d="M-17 51h.1M0 51h.1M17 51h.1" stroke="#eeeaff" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#7895b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-3-4l4 4-4 4"/>
+    </g>
+    <g id="pulse" fill="#a5f5ff">
+      <circle cy="90" r="7" opacity=".2"/>
+      <circle cy="90" r="3"/>
+    </g>
+    <g id="marker" fill="currentColor">
+      <circle cy="90" r="7" stroke="#0c1d33" stroke-width="4"/>
+      <g class="spot">
+        <circle cy="90" r="13" opacity=".26"/>
+        <circle cy="90" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="940" height="300" rx="18" fill="url(#night)"/>
+  <rect width="940" height="182" rx="18" fill="url(#grid)"/>
+  <path d="M102 182H838" stroke="#415a7a" stroke-width="1.5"/>
+  <use xlink:href="#arrow" x="194" y="182"/>
+  <use xlink:href="#arrow" x="378" y="182"/>
+  <use xlink:href="#arrow" x="562" y="182"/>
+  <use xlink:href="#arrow" x="746" y="182"/>
+
+  <g transform="translate(102 92)" color="#6ee7fa" style="--delay: 0s">
+    <use class="signal" xlink:href="#pulse"/>
+    <circle class="spot" r="102" fill="url(#glow)"/>
+    <g class="device">
+      <use xlink:href="#frame"/>
+      <g clip-path="url(#screen)">
+        <use xlink:href="#gallery"/>
+        <use class="open" xlink:href="#photo"/>
+      </g>
+      <use xlink:href="#bezel"/>
+    </g>
+    <use xlink:href="#marker"/>
+    <text y="125">Open screen</text>
+    <text class="hooks" y="154">useMount<tspan x="0" dy="23">useShow</tspan></text>
+  </g>
+  <g transform="translate(286 92)" color="#bdaaff" style="--delay: -8s">
+    <use class="signal" xlink:href="#pulse"/>
+    <circle class="spot" r="102" fill="url(#glow)"/>
+    <g class="device">
+      <use xlink:href="#frame"/>
+      <g clip-path="url(#screen)">
+        <use xlink:href="#switcher"/>
+        <use class="leave" xlink:href="#photo" transform="scale(.62)"/>
+      </g>
+      <use xlink:href="#bezel"/>
+    </g>
+    <use xlink:href="#marker"/>
+    <text y="125">Leave app</text>
+    <text class="hooks" y="154">useAppInactive<tspan x="0" dy="23">useHide</tspan></text>
+  </g>
+  <g transform="translate(470 92)" color="#6ee7fa" style="--delay: -6s">
+    <use class="signal" xlink:href="#pulse"/>
+    <circle class="spot" r="102" fill="url(#glow)"/>
+    <g class="device">
+      <use xlink:href="#frame"/>
+      <g clip-path="url(#screen)">
+        <use xlink:href="#switcher"/>
+        <use class="resume" xlink:href="#photo"/>
+      </g>
+      <use xlink:href="#bezel"/>
+    </g>
+    <use xlink:href="#marker"/>
+    <text y="125">Resume app</text>
+    <text class="hooks" y="154">useAppActive<tspan x="0" dy="23">useShow</tspan></text>
+  </g>
+  <g transform="translate(654 92)" color="#ffcc8a" style="--delay: -4s">
+    <use class="signal" xlink:href="#pulse"/>
+    <circle class="spot" r="102" fill="url(#glow)"/>
+    <g class="device">
+      <g class="rotate" transform="rotate(90)">
+        <use xlink:href="#frame"/>
+        <g clip-path="url(#screen)">
+          <use class="rotate" style="--angle: -90deg" xlink:href="#landscape" transform="rotate(-90)"/>
+        </g>
+        <use xlink:href="#bezel"/>
+      </g>
+    </g>
+    <use xlink:href="#marker"/>
+    <text y="125">Rotate device</text>
+    <text class="hooks" y="154">useResize</text>
+  </g>
+  <g transform="translate(838 92)" color="#bdaaff" style="--delay: -2s">
+    <circle class="spot" r="102" fill="url(#glow)"/>
+    <g class="device">
+      <use xlink:href="#frame"/>
+      <g clip-path="url(#screen)">
+        <use xlink:href="#gallery"/>
+        <use class="close" xlink:href="#photo" transform="translate(76 0)"/>
+      </g>
+      <use xlink:href="#bezel"/>
+    </g>
+    <use xlink:href="#marker"/>
+    <text y="125">Close screen</text>
+    <text class="hooks" y="154">useHide<tspan x="0" dy="23">useUnmount</tspan></text>
+  </g>
+</svg>
