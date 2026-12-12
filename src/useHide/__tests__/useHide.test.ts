@@ -39,8 +39,10 @@ const emitNavigation = (event: 'focus' | 'blur') => {
 };
 
 let appStateHandlers: Array<(state: AppStateStatus) => void> = [];
+const initialAppState = AppState.currentState;
 
 const emitAppStateChange = (state: AppStateStatus) => {
+  AppState.currentState = state;
   [...appStateHandlers].forEach(handler => handler(state));
 };
 
@@ -48,6 +50,7 @@ describe('useHide', () => {
   beforeEach(() => {
     navListeners = { focus: [], blur: [] };
     isScreenFocused = false;
+    AppState.currentState = 'active';
     appStateHandlers = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation(((
       _type: string,
@@ -63,6 +66,7 @@ describe('useHide', () => {
   });
 
   afterEach(() => {
+    AppState.currentState = initialAppState;
     jest.restoreAllMocks();
   });
 
@@ -103,6 +107,25 @@ describe('useHide', () => {
     expect(fn).toBeCalledTimes(1);
     emitAppStateChange(backgroundState);
     expect(fn).toBeCalledTimes(1);
+  });
+
+  it('does not hide a screen that never became visible in the background', () => {
+    const fn = jest.fn();
+    renderHook(() => useHide(fn), { wrapper });
+    emitAppStateChange('background');
+    emitNavigation('focus');
+    emitNavigation('blur');
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('hides only once across inactive, background and blur', () => {
+    const fn = jest.fn();
+    renderHook(() => useHide(fn), { wrapper });
+    emitNavigation('focus');
+    emitAppStateChange('inactive');
+    emitAppStateChange('background');
+    emitNavigation('blur');
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 
   it('calls fn once when unmounted while focused and stops listening afterwards', () => {

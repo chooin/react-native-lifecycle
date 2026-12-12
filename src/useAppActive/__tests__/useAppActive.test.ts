@@ -16,6 +16,7 @@ const emitAppStateChange = (state: AppStateStatus) => {
 
 describe('useAppActive', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     handlers = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation(((
       _type: string,
@@ -48,6 +49,17 @@ describe('useAppActive', () => {
     expect(fn).toBeCalledTimes(1);
     emitAppStateChange('active');
     expect(fn).toBeCalledTimes(2);
+  });
+
+  it('uses the latest callback without resubscribing', () => {
+    const first = jest.fn();
+    const next = jest.fn();
+    const hook = renderHook(useAppActive, { initialProps: first });
+    hook.rerender(next);
+    emitAppStateChange('active');
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(AppState.addEventListener).toHaveBeenCalledTimes(1);
   });
 
   it('removes the AppState listener on unmount', () => {

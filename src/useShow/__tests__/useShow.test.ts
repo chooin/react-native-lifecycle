@@ -2,7 +2,8 @@ import * as React from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
 import { useShow } from '../index';
-import { renderHook } from '@testing-library/react-hooks';
+import { useHide } from '../../useHide';
+import { act, renderHook } from '@testing-library/react-hooks';
 
 // The state that means "the app left the foreground" on the current platform
 const backgroundState = Platform.select({
@@ -39,8 +40,10 @@ const emitNavigation = (event: 'focus' | 'blur') => {
 };
 
 let appStateHandlers: Array<(state: AppStateStatus) => void> = [];
+const initialAppState = AppState.currentState;
 
 const emitAppStateChange = (state: AppStateStatus) => {
+  AppState.currentState = state;
   [...appStateHandlers].forEach(handler => handler(state));
 };
 
@@ -48,6 +51,7 @@ describe('useShow', () => {
   beforeEach(() => {
     navListeners = { focus: [], blur: [] };
     isScreenFocused = false;
+    AppState.currentState = 'active';
     appStateHandlers = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation(((
       _type: string,
@@ -63,6 +67,7 @@ describe('useShow', () => {
   });
 
   afterEach(() => {
+    AppState.currentState = initialAppState;
     jest.restoreAllMocks();
   });
 
@@ -87,6 +92,77 @@ describe('useShow', () => {
     isScreenFocused = true;
     renderHook(() => useShow(fn), { wrapper });
     expect(fn).toBeCalledTimes(1);
+  });
+
+  it.each(['inactive', 'background', 'unknown'] as const)(
+    'waits for active when focus arrives while the app is %s',
+    state => {
+      const fn = jest.fn();
+      renderHook(() => useShow(fn), { wrapper });
+      emitAppStateChange(state);
+      emitNavigation('focus');
+      expect(fn).not.toHaveBeenCalled();
+      emitAppStateChange('active');
+      emitAppStateChange('active');
+      expect(fn).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('cancels a pending show if the screen blurs before foregrounding', () => {
+    const fn = jest.fn();
+    isScreenFocused = true;
+    AppState.currentState = 'background';
+    renderHook(() => useShow(fn), { wrapper });
+    emitNavigation('blur');
+    emitAppStateChange('active');
+    expect(fn).not.toHaveBeenCalled();
+    emitNavigation('focus');
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the latest committed callbacks without replaying focus on rerender', () => {
+    const events: string[] = [];
+    const { result } = renderHook(
+      () => {
+        const [value, setValue] = React.useState('A');
+        useShow(() => events.push('show ' + value));
+        useHide(() => events.push('hide ' + value));
+        return setValue;
+      },
+      { wrapper },
+    );
+    emitNavigation('focus');
+    act(() => result.current('B'));
+    emitNavigation('blur');
+    emitNavigation('focus');
+    expect(events).toEqual(['show A', 'hide B', 'show B']);
+  });
+
+  it('keeps the visible screen callbacks while a transition is suspended', async () => {
+    const events: string[] = [];
+    const pending = new Promise<void>(() => {});
+    const suspended = jest.fn();
+    const { result } = renderHook(
+      () => {
+        const [value, setValue] = React.useState('A');
+        useShow(() => events.push('show ' + value));
+        useHide(() => events.push('hide ' + value));
+        if (value === 'B') {
+          suspended();
+          throw pending;
+        }
+        return setValue;
+      },
+      { wrapper },
+    );
+    emitNavigation('focus');
+    await act(async () => {
+      React.startTransition(() => result.current('B'));
+    });
+    expect(suspended).toHaveBeenCalled();
+    emitAppStateChange(backgroundState);
+    emitAppStateChange('active');
+    expect(events).toEqual(['show A', 'hide A', 'show A']);
   });
 
   it('calls fn when the app returns to the foreground while the screen is focused', () => {

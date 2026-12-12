@@ -15,7 +15,7 @@
 pnpm add react-native-lifecycle
 ```
 
-即使只使用與應用程式或元件相關的 Hook，v3 的進入點仍會匯入 `@react-navigation/native`。如果專案尚未安裝第 6 版或更新版本，請一併安裝。
+v3 需要 `@react-navigation/native` 第 6 版或更新版本，即使只使用與應用程式或元件相關的 Hook 也需要安裝。若專案已安裝相容版本，可略過此步驟。
 
 ```sh
 pnpm add @react-navigation/native
@@ -40,15 +40,15 @@ export function useScreenPlayback(player) {
 
 每個 Hook 都接受一個型別為 `() => void` 的回呼函式。請在 React Navigation 的畫面元件或其子元件中呼叫 `useShow` 和 `useHide`。
 
-| Hook             | 回呼函式的執行時機                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| `useAppActive`   | 應用程式的 `AppState` 變為 `active`。                                                  |
-| `useAppInactive` | 應用程式離開前景，在 iOS 上進入 `inactive` 狀態，在 Android 上進入 `background` 狀態。 |
-| `useShow`        | 畫面取得焦點或掛載時已有焦點。應用程式回到前景時，仍有焦點的畫面也會觸發回呼。         |
-| `useHide`        | 畫面失去焦點，或在仍有焦點時卸載。應用程式離開前景時，目前有焦點的畫面也會觸發回呼。   |
-| `useMount`       | 元件掛載。                                                                             |
-| `useUnmount`     | 元件卸載。                                                                             |
-| `useResize`      | React Native 的 `Dimensions` 發出變更事件，例如旋轉裝置導致視窗大小改變。              |
+| Hook             | 回呼函式的執行時機                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `useAppActive`   | 應用程式的 `AppState` 變為 `active`。                                                            |
+| `useAppInactive` | 應用程式離開前景，在 iOS 上進入 `inactive` 狀態，在 Android 上進入 `background` 狀態。           |
+| `useShow`        | 應用程式在前景時畫面取得焦點，或應用程式回到前景時畫面仍有焦點。在背景取得焦點不會立即觸發回呼。 |
+| `useHide`        | 可見的畫面失去焦點、卸載，或應用程式離開前景。畫面再次可見前，只會觸發一次回呼。                 |
+| `useMount`       | 元件掛載。                                                                                       |
+| `useUnmount`     | 元件卸載。                                                                                       |
+| `useResize`      | React Native 的 `Dimensions` 發出變更事件，例如旋轉裝置導致視窗大小改變。                        |
 
 ## 版本相容性
 

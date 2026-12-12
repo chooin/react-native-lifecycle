@@ -1,39 +1,6 @@
-import { useCallback, useRef } from 'react';
-import { AppState, AppStateStatus, Platform } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useScreenVisibility } from '../internal/useScreenVisibility';
 
-/**
- * Called when the screen gains focus, or when the app returns to the foreground while the screen is focused
- */
+/** Called when the screen has focus and the app becomes active, or vice versa. */
 export function useShow(fn: () => void): void {
-  const fnRef = useRef(fn);
-  fnRef.current = fn;
-
-  useFocusEffect(
-    useCallback(() => {
-      fnRef.current();
-
-      let hasLeftForeground = false;
-      const subscription = AppState.addEventListener(
-        'change',
-        (state: AppStateStatus) => {
-          if (hasLeftForeground && state === 'active') {
-            hasLeftForeground = false;
-            fnRef.current();
-          }
-          if (
-            state ===
-            Platform.select({
-              ios: 'inactive',
-              android: 'background',
-            })
-          ) {
-            hasLeftForeground = true;
-          }
-        },
-      );
-
-      return () => subscription.remove();
-    }, []),
-  );
+  useScreenVisibility('show', fn);
 }

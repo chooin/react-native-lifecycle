@@ -21,11 +21,6 @@
     "react": ">=18.0.0",
     "react-native": ">=0.73.0"
   },
-  "peerDependenciesMeta": {
-    "@react-navigation/native": {
-      "optional": true
-    }
-  },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.58.12",
     "@react-native/babel-preset": "^0.86.0",
@@ -50,11 +45,13 @@
   },
   "scripts": {
     "prepare": "husky install",
+    "prepack": "vite build",
     "test": "scripts/test.mjs",
     "build": "vite build"
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "docs/lifecycle.svg"
   ]
 }

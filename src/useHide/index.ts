@@ -1,35 +1,6 @@
-import { useCallback, useRef } from 'react';
-import { AppState, AppStateStatus, Platform } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useScreenVisibility } from '../internal/useScreenVisibility';
 
-/**
- * Called when the screen loses focus or unmounts, or when the app leaves the foreground while the screen is focused
- */
+/** Called once when a visible screen loses focus, unmounts, or the app leaves the foreground. */
 export function useHide(fn: () => void): void {
-  const fnRef = useRef(fn);
-  fnRef.current = fn;
-
-  useFocusEffect(
-    useCallback(() => {
-      const subscription = AppState.addEventListener(
-        'change',
-        (state: AppStateStatus) => {
-          if (
-            state ===
-            Platform.select({
-              ios: 'inactive',
-              android: 'background',
-            })
-          ) {
-            fnRef.current();
-          }
-        },
-      );
-
-      return () => {
-        subscription.remove();
-        fnRef.current();
-      };
-    }, []),
-  );
+  useScreenVisibility('hide', fn);
 }

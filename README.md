@@ -15,7 +15,7 @@ Seven hooks for tracking app state, screen focus, component lifecycles, and wind
 pnpm add react-native-lifecycle
 ```
 
-The v3 entry point imports `@react-navigation/native` even if you only use app or component hooks. If your project doesn't already have version 6 or later, install it too.
+v3 requires `@react-navigation/native` 6 or later, even for app and component hooks. Install it if your project does not already have a compatible version.
 
 ```sh
 pnpm add @react-navigation/native
@@ -40,15 +40,15 @@ When the app returns to the foreground, `useShow` resumes playback only if the s
 
 Each hook takes one callback of type `() => void`. Call `useShow` and `useHide` inside a React Navigation screen or one of its child components.
 
-| Hook             | When the callback runs                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `useAppActive`   | The app's `AppState` changes to `active`.                                                                                      |
-| `useAppInactive` | The app leaves the foreground (`inactive` on iOS, `background` on Android).                                                    |
-| `useShow`        | The screen gains focus or mounts with focus. It also runs when the app returns to the foreground while the screen is focused.  |
-| `useHide`        | The screen loses focus or unmounts while focused. It also runs when the app leaves the foreground while the screen is focused. |
-| `useMount`       | The component mounts.                                                                                                          |
-| `useUnmount`     | The component unmounts.                                                                                                        |
-| `useResize`      | React Native's `Dimensions` emits a change event, such as when the device rotates.                                             |
+| Hook             | When the callback runs                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useAppActive`   | The app's `AppState` changes to `active`.                                                                                                                         |
+| `useAppInactive` | The app leaves the foreground (`inactive` on iOS, `background` on Android).                                                                                       |
+| `useShow`        | The screen gains focus while the app is active, or the app becomes active while the screen has focus. Background focus alone does not trigger the callback.       |
+| `useHide`        | A visible screen loses focus, unmounts, or the app leaves the foreground. Only the first of these events triggers the callback until the screen is visible again. |
+| `useMount`       | The component mounts.                                                                                                                                             |
+| `useUnmount`     | The component unmounts.                                                                                                                                           |
+| `useResize`      | React Native's `Dimensions` emits a change event, such as when the device rotates.                                                                                |
 
 ## Compatibility
 
