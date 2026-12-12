@@ -1,75 +1,58 @@
 # React Native Lifecycle
 
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/chooin/react-native-lifecycle/blob/master/LICENSE)
-[![Latest Version on NPM](https://img.shields.io/npm/v/react-native-lifecycle.svg)](https://npmjs.com/package/react-native-lifecycle)
-[![npm](https://img.shields.io/npm/dt/react-native-lifecycle.svg)](https://www.npmjs.com/package/react-native-lifecycle)
-[![build status](https://github.com/chooin/react-native-lifecycle/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/chooin/react-native-lifecycle/actions/workflows/test.yml)
-
+[![npm version](https://img.shields.io/npm/v/react-native-lifecycle.svg)](https://www.npmjs.com/package/react-native-lifecycle)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [简体中文](./README.zh-CN.md)
 
-### Install
+Seven hooks for tracking app state, screen focus, component lifecycles, and window size in React Native.
+
+![Hooks triggered as a screen opens, the app leaves and returns to the foreground, the device rotates, and the screen closes](./docs/lifecycle.svg)
+
+## Installation
 
 ```sh
 pnpm add react-native-lifecycle
 ```
 
-### Peer Dependencies
+The v3 entry point imports `@react-navigation/native` even if you only use app or component hooks. If your project doesn't already have version 6 or later, install it too.
 
 ```sh
-pnpm add @react-navigation/native # >= 6.0.0, optional: only required by useShow / useHide
+pnpm add @react-navigation/native
 ```
 
-### Support
+## Quick start
 
-| package name           | version | react version | react-native version |
-| ---------------------- | ------- | ------------- | -------------------- |
-| react-native-lifecycle | 3.0.0+  | 18.0.0+       | 0.73.0+              |
-| react-native-lifecycle | 2.0.0+  | -             | 0.65.0+              |
-| react-native-lifecycle | 1.2.4+  | -             | 0.59.0+              |
-
-### Usage
-
-[Example](https://github.com/Chooin/react-native-lifecycle-example)
-
-##### Global Hooks
+A screen can stay mounted when you navigate away. To pause a video when the screen loses focus or the app leaves the foreground, call this custom hook from a React Navigation screen.
 
 ```js
-import { useAppActive, useAppInactive } from 'react-native-lifecycle';
+import { useHide, useShow } from 'react-native-lifecycle';
 
-export default function App() {
-  // Called when the app returns to the foreground
-  useAppActive(() => {});
-
-  // Called when the app leaves the foreground
-  useAppInactive(() => {});
+export function useScreenPlayback(player) {
+  useShow(() => player.play());
+  useHide(() => player.pause());
 }
 ```
 
-##### Page/Screen Hooks
+When the app returns to the foreground, `useShow` resumes playback only if the screen still has focus. For work that should run regardless of the focused screen, use `useAppActive` in your app's root component.
 
-```js
-import {
-  useMount,
-  useShow,
-  useHide,
-  useUnmount,
-  useResize,
-} from 'react-native-lifecycle';
+## Hooks
 
-export default function Page() {
-  // Called once when the component is mounted
-  useMount(() => {});
+Each hook takes one callback of type `() => void`. Call `useShow` and `useHide` inside a React Navigation screen or one of its child components.
 
-  // Called when the screen gains focus, or when the app returns to the foreground while the screen is focused
-  useShow(() => {});
+| Hook             | When the callback runs                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `useAppActive`   | The app's `AppState` changes to `active`.                                                                                      |
+| `useAppInactive` | The app leaves the foreground (`inactive` on iOS, `background` on Android).                                                    |
+| `useShow`        | The screen gains focus or mounts with focus. It also runs when the app returns to the foreground while the screen is focused.  |
+| `useHide`        | The screen loses focus or unmounts while focused. It also runs when the app leaves the foreground while the screen is focused. |
+| `useMount`       | The component mounts.                                                                                                          |
+| `useUnmount`     | The component unmounts.                                                                                                        |
+| `useResize`      | React Native's `Dimensions` emits a change event, such as when the device rotates.                                             |
 
-  // Called when the screen loses focus or unmounts, or when the app leaves the foreground while the screen is focused
-  useHide(() => {});
+## Compatibility
 
-  // Called once when the component is unmounted
-  useUnmount(() => {});
-
-  // Called when the window dimensions change
-  useResize(() => {});
-}
-```
+| react-native-lifecycle | React   | React Native |
+| ---------------------- | ------- | ------------ |
+| 3.x                    | 18.0.0+ | 0.73.0+      |
+| 2.x                    | —       | 0.65.0+      |
+| 1.x (from 1.2.4)       | —       | 0.59.0+      |
